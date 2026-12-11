@@ -232,6 +232,9 @@
   var ctx = null;
   function unlock(){
     try{
+      // iOS puts web audio in the "ambient" session by default, which the mute setting silences.
+      // "playback" (iOS 17+) lets the cues sound on a muted iPad, like a video would.
+      if(navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
       if(!ctx){ var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; ctx = new AC(); }
       if(ctx.state === "suspended") ctx.resume();
       var g = ctx.createGain(); g.gain.value = 0.0001; g.connect(ctx.destination);
@@ -270,18 +273,28 @@
       note(660, i*0.34 + 0.17, 0.16, "square", 0.42, 880);
     }
   }
-  var alarmTimer = null;
+  // repeating red alarm: two bursts, then about 5 seconds of quiet, then two more, until silenced
+  var ALARM_GAP = 1400, ALARM_PAUSE = 5000, BURST_LEN = 1050;
+  var alarmTimer = null, secondBurst = null;
+  function alarmPair(){
+    if(ctx && ctx.state === "suspended") ctx.resume();
+    redBurst();
+    clearTimeout(secondBurst);
+    secondBurst = setTimeout(function(){ if(alarmTimer) redBurst(); }, ALARM_GAP);
+  }
   function startAlarm(){
     if(!S.soundOn) return;
-    unlock(); redBurst();
-    if(!S.alarmOn) return;
+    unlock();
+    if(!S.alarmOn){ redBurst(); return; }
     clearInterval(alarmTimer);
-    alarmTimer = setInterval(function(){ if(ctx && ctx.state === "suspended") ctx.resume(); redBurst(); }, 1400);
+    alarmTimer = setInterval(alarmPair, ALARM_GAP + BURST_LEN + ALARM_PAUSE);
+    alarmPair();
     $("silenceBtn").style.display = "";
     $("controls").classList.add("show");
   }
   function stopAlarm(){
     clearInterval(alarmTimer); alarmTimer = null;
+    clearTimeout(secondBurst); secondBurst = null;
     $("silenceBtn").style.display = "none";
   }
   document.querySelectorAll("[data-test]").forEach(function(b){
