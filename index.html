@@ -273,8 +273,8 @@
       note(660, i*0.34 + 0.17, 0.16, "square", 0.42, 880);
     }
   }
-  // repeating red alarm: two bursts, then about 15 seconds of quiet, then two more, until silenced
-  var ALARM_GAP = 1400, ALARM_PAUSE = 15000, BURST_LEN = 1050;
+  // repeating red alarm: two bursts, then about 5 seconds of quiet, then two more, until silenced
+  var ALARM_GAP = 1400, ALARM_PAUSE = 5000, BURST_LEN = 1050;
   var alarmTimer = null, secondBurst = null;
   function alarmPair(){
     if(ctx && ctx.state === "suspended") ctx.resume();
