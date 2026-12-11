@@ -1,8 +1,8 @@
 # Stage Timer
 
 A single-page count-up speech timer. Black screen, then green, amber and red at
-times you set, with a distinct sound at each and a repeating alarm at red (two
-bursts, then about 5 seconds of quiet) until you silence it. No accounts, no
+times you set, with a distinct sound at each and a repeating alarm at red (one
+burst, then about 10 seconds of quiet) until you silence it. No accounts, no
 network calls, no data leaves the device.
 
 A "Count down instead of up" switch flips it to a countdown: set the speech
