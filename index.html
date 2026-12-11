@@ -159,7 +159,7 @@
 
   <button class="start" id="startBtn">Start timer</button>
   <!-- the deploy workflow replaces the text between the markers with the publish date and time -->
-  <p class="tip" id="version">Version: <!--published-->not yet published<!--/published--></p>
+  <p class="tip" id="version" style="text-align:center">Version: <!--published-->not yet published<!--/published--></p>
 </main>
 
 <div class="stage" id="stage" data-stage="black">
@@ -274,28 +274,25 @@
       note(660, i*0.34 + 0.17, 0.16, "square", 0.42, 880);
     }
   }
-  // repeating red alarm: two bursts, then about 5 seconds of quiet, then two more, until silenced
-  var ALARM_GAP = 1400, ALARM_PAUSE = 5000, BURST_LEN = 1050;
-  var alarmTimer = null, secondBurst = null;
-  function alarmPair(){
+  // repeating red alarm: one burst, then about 10 seconds of quiet, then another, until silenced
+  var ALARM_PAUSE = 10000, BURST_LEN = 1050;
+  var alarmTimer = null;
+  function alarmBeep(){
     if(ctx && ctx.state === "suspended") ctx.resume();
     redBurst();
-    clearTimeout(secondBurst);
-    secondBurst = setTimeout(function(){ if(alarmTimer) redBurst(); }, ALARM_GAP);
   }
   function startAlarm(){
     if(!S.soundOn) return;
     unlock();
     if(!S.alarmOn){ redBurst(); return; }
     clearInterval(alarmTimer);
-    alarmTimer = setInterval(alarmPair, ALARM_GAP + BURST_LEN + ALARM_PAUSE);
-    alarmPair();
+    alarmTimer = setInterval(alarmBeep, BURST_LEN + ALARM_PAUSE);
+    alarmBeep();
     $("silenceBtn").style.display = "";
     $("controls").classList.add("show");
   }
   function stopAlarm(){
     clearInterval(alarmTimer); alarmTimer = null;
-    clearTimeout(secondBurst); secondBurst = null;
     $("silenceBtn").style.display = "none";
   }
   document.querySelectorAll("[data-test]").forEach(function(b){
