@@ -34,8 +34,6 @@
   :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
   .setup{max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
-  h1{font-family:var(--display);font-weight:600;font-size:40px;line-height:1;margin:6px 0 4px}
-  .sub{color:var(--ink-dim);margin:0 0 22px;font-size:15px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
   .card h2{font-size:15px;font-weight:600;margin:0 0 10px}
   .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0}
@@ -87,9 +85,6 @@
 <body>
 
 <main class="setup" id="setup">
-  <h1>Stage Timer</h1>
-  <p class="sub" id="sub">Counts up from zero on a black screen, then turns green, amber and red at the times you set.</p>
-
   <section class="card">
     <h2>Signal times</h2>
     <div class="row" style="padding-top:0">
@@ -197,9 +192,6 @@
     $("lG").innerHTML = '<i class="key k-green"></i>' + (down ? "Green, time left" : "Green at");
     $("lA").innerHTML = '<i class="key k-amber"></i>' + (down ? "Amber, time left" : "Amber at");
     $("lR").innerHTML = down ? "Speech length" : '<i class="key k-red"></i>Red at';
-    $("sub").textContent = down
-      ? "Counts down from the speech length, turns green and amber with the time left you set, and red at zero."
-      : "Counts up from zero on a black screen, then turns green, amber and red at the times you set.";
     // speech length reads first when counting down
     var card = $("rowG").parentNode;
     if(down) card.insertBefore($("rowR"), $("rowG"));
