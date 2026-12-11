@@ -23,6 +23,14 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: sed -i "s/stage-timer-v[0-9A-Za-z]*/stage-timer-${GITHUB_SHA::7}/" sw.js
 
+      # Show when this version was published, in Pacific time, in the version line at the bottom of the page.
+      - name: Stamp publish date
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: |
+          STAMP=$(TZ=America/Los_Angeles date '+%b %-d, %Y, %-I:%M %p %Z')
+          sed -i "s|<!--published-->.*<!--/published-->|<!--published-->${STAMP}<!--/published-->|" index.html
+          grep -q "<!--published-->${STAMP}<!--/published-->" index.html
+
       - name: Deploy
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         env:
