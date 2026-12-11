@@ -274,25 +274,31 @@
       note(660, i*0.34 + 0.17, 0.16, "square", 0.42, 880);
     }
   }
-  // repeating red alarm: one burst, then about 10 seconds of quiet, then another, until silenced
-  var ALARM_PAUSE = 10000, BURST_LEN = 1050;
-  var alarmTimer = null;
-  function alarmBeep(){
+  // repeating red alarm: round 1 plays one burst, round 2 two, round 3 three, and so on,
+  // with about 10 seconds of quiet after each round, until silenced
+  var ALARM_PAUSE = 10000, BURST_LEN = 1050, BURST_SPACING = 1400;
+  var alarmTimer = null, alarmRound = 0, burstTimers = [];
+  function playAlarmRound(){
+    alarmRound++;
     if(ctx && ctx.state === "suspended") ctx.resume();
+    burstTimers = [];
     redBurst();
+    for(var i = 1; i < alarmRound; i++) burstTimers.push(setTimeout(redBurst, i * BURST_SPACING));
+    var roundLen = (alarmRound - 1) * BURST_SPACING + BURST_LEN;
+    alarmTimer = setTimeout(playAlarmRound, roundLen + ALARM_PAUSE);
   }
   function startAlarm(){
     if(!S.soundOn) return;
     unlock();
     if(!S.alarmOn){ redBurst(); return; }
-    clearInterval(alarmTimer);
-    alarmTimer = setInterval(alarmBeep, BURST_LEN + ALARM_PAUSE);
-    alarmBeep();
+    stopAlarm();
+    playAlarmRound();
     $("silenceBtn").style.display = "";
     $("controls").classList.add("show");
   }
   function stopAlarm(){
-    clearInterval(alarmTimer); alarmTimer = null;
+    clearTimeout(alarmTimer); alarmTimer = null; alarmRound = 0;
+    burstTimers.forEach(clearTimeout); burstTimers = [];
     $("silenceBtn").style.display = "none";
   }
   document.querySelectorAll("[data-test]").forEach(function(b){
