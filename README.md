@@ -60,8 +60,9 @@ phone in airplane mode too.
 ## Shipping a change
 
 Push to `main`. The GitHub Actions workflow in `.github/workflows/deploy.yml`
-deploys to Cloudflare Pages and stamps the cache version in `sw.js` with the
-commit, so installed phones pick up the new copy. It needs two repo secrets,
+deploys to Cloudflare Pages, stamps the cache version in `sw.js` with the
+commit, so installed phones pick up the new copy, and writes the publish date
+and time (Pacific) into the version line at the bottom of the page. It needs two repo secrets,
 `CLOUDFLARE_API_TOKEN` (Account, Cloudflare Pages, Edit) and
 `CLOUDFLARE_ACCOUNT_ID`; without them the workflow skips the deploy. You can
 also rerun it by hand from the Actions tab.
@@ -71,7 +72,8 @@ the second runs it.
 
 ## Known limits
 
-- iOS mutes web audio when the ringer switch is off. Ringer on, volume up.
+- On iOS 17 and later the app asks for the "playback" audio session, so the
+  cues play when the device is muted. Older iOS mutes them: ringer on, volume up.
 - Safari can release the wake lock on low battery or in Low Power Mode. Set
   Auto-Lock to Never for anything that matters, and keep the phone plugged in.
 - Wake lock needs iOS 16.4 or later, and in home-screen apps specifically it was
