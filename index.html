@@ -373,6 +373,7 @@
     ["pauseBtn","resetBtn"].forEach(function(id){ $(id).style.display = demo ? "none" : ""; });
     $("exitBtn").textContent = demo ? "Close" : "Done";
     $("nextBtn").style.display = demo ? "" : "none";
+    clearTimeout(hideTimer);
     controls.classList.toggle("show", demo);
     render();
     clearInterval(ticker); ticker = setInterval(render, 200);
@@ -407,11 +408,14 @@
     if(paused){ paused = false; $("pauseBtn").textContent = "Pause"; stageEl.classList.remove("paused"); }
     render();
   });
+  // a tap shows or hides the buttons; the real timer hides them again after 6 seconds,
+  // the demo leaves them until the next tap
+  var hideTimer = null;
   stageEl.addEventListener("click", function(){
-    if(demo) return;
+    clearTimeout(hideTimer);
     controls.classList.toggle("show");
-    if(controls.classList.contains("show") && !alarmTimer){
-      setTimeout(function(){ if(!alarmTimer) controls.classList.remove("show"); }, 6000);
+    if(!demo && controls.classList.contains("show") && !alarmTimer){
+      hideTimer = setTimeout(function(){ if(!alarmTimer && !demo) controls.classList.remove("show"); }, 6000);
     }
   });
 })();
