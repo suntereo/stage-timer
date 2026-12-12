@@ -9,6 +9,11 @@ A "Count down instead of up" switch flips it to a countdown: set the speech
 length, and how much time should be left at green and at amber. Red comes at
 zero, and the clock keeps counting overtime past it (−0:05).
 
+"Demo the cues" opens the timer screen with your settings and a Show next
+button, for explaining the signals to a group. Each tap jumps the clock to the
+next signal (green, amber, red) with its color, flash and sound, and the clock
+keeps running from there. After red only Close (and Silence) remain.
+
 ## Files
 
 - `index.html` — the whole app: markup, styles, logic, sounds
