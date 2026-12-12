@@ -152,12 +152,8 @@
       <button class="switch" id="flashOn" role="switch" aria-checked="false" aria-label="Flash"></button>
     </div>
     <div class="row">
-      <label>Hear the cues</label>
-      <span style="display:flex;gap:7px">
-        <button class="ghost" data-test="1">Green</button>
-        <button class="ghost" data-test="2">Amber</button>
-        <button class="ghost" data-test="3">Red</button>
-      </span>
+      <label for="demoBtn">Show a group how the timer works</label>
+      <button class="ghost" id="demoBtn">Demo the cues</button>
     </div>
   </section>
 
@@ -172,6 +168,7 @@
   <p class="clock" id="clock">0:00</p>
   <div class="controls" id="controls">
     <button id="silenceBtn" class="loud" style="display:none">Silence</button>
+    <button id="nextBtn" class="loud" style="display:none">Show next</button>
     <button id="pauseBtn">Pause</button>
     <button id="resetBtn">Reset</button>
     <button id="exitBtn">Done</button>
@@ -302,13 +299,6 @@
     burstTimers.forEach(clearTimeout); burstTimers = [];
     $("silenceBtn").style.display = "none";
   }
-  document.querySelectorAll("[data-test]").forEach(function(b){
-    b.addEventListener("click", function(){
-      S.soundOn = true; setSwitch($("soundOn"), true); unlock();
-      var k = this.getAttribute("data-test");
-      if(k === "1") cueGreen(); else if(k === "2") cueAmber(); else redBurst();
-    });
-  });
 
   /* ---------- wake lock ---------- */
   var lock = null;
@@ -328,6 +318,8 @@
   /* ---------- timer ---------- */
   var stageEl = $("stage"), clockEl = $("clock"), nameEl = $("stageName"), controls = $("controls"), hint = $("hint");
   var startedAt = 0, elapsedWhenPaused = 0, running = false, paused = false, fired = {}, ticker = null;
+  // demo mode: the same timer screen, but Show next jumps the clock to the next signal
+  var demo = false;
 
   function fmt(sec){ var m = Math.floor(sec/60), s = Math.floor(sec%60); return m + ":" + (s<10?"0"+s:s); }
   function flash(){
@@ -356,6 +348,8 @@
     if(stage === "amber" && !fired.a){ fired.a = true; fired.g = true; if(S.soundOn){ unlock(); cueAmber(); } flash(); }
     if(stage === "red" && !fired.r){ fired.r = true; fired.a = fired.g = true; startAlarm(); flash(); }
 
+    if(demo) $("nextBtn").style.display = e >= S.r ? "none" : "";
+
     stageEl.setAttribute("data-stage", stage);
     nameEl.innerHTML = label;
     var txt = clockText(e);
@@ -363,7 +357,8 @@
     clockEl.classList.toggle("long", txt.length > 5);
   }
 
-  function start(){
+  function start(isDemo){
+    demo = isDemo === true;
     readForm();
     startedAt = Date.now(); elapsedWhenPaused = 0;
     fired = {}; running = true; paused = false;
@@ -371,8 +366,14 @@
     $("setup").style.display = "none";
     stageEl.classList.add("on"); stageEl.classList.remove("paused");
     $("pauseBtn").textContent = "Pause";
+    hint.textContent = demo ? "Demo: tap Show next to jump to the next signal" : "Tap for controls";
     hint.classList.remove("fade");
-    setTimeout(function(){ hint.classList.add("fade"); }, 3200);
+    setTimeout(function(){ hint.classList.add("fade"); }, demo ? 6000 : 3200);
+    // the demo keeps Show next and Close on screen; the real timer's buttons stay hidden
+    ["pauseBtn","resetBtn"].forEach(function(id){ $(id).style.display = demo ? "none" : ""; });
+    $("exitBtn").textContent = demo ? "Close" : "Done";
+    $("nextBtn").style.display = demo ? "" : "none";
+    controls.classList.toggle("show", demo);
     render();
     clearInterval(ticker); ticker = setInterval(render, 200);
   }
@@ -380,8 +381,18 @@
     clearInterval(ticker); stopAlarm(); running = false; keepAwake(false);
     stageEl.classList.remove("on"); $("setup").style.display = "";
     controls.classList.remove("show");
+    demo = false; $("nextBtn").style.display = "none";
   }
-  $("startBtn").addEventListener("click", start);
+  $("startBtn").addEventListener("click", function(){ start(false); });
+  $("demoBtn").addEventListener("click", function(){ start(true); });
+  $("nextBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    var now = elapsed();
+    var next = [S.g, S.a, S.r].filter(function(t){ return t > now; }).sort(function(x,y){ return x - y; })[0];
+    if(next === undefined) return;
+    startedAt = Date.now() - next*1000;
+    render();
+  });
   $("exitBtn").addEventListener("click", function(e){ e.stopPropagation(); stop(); });
   $("silenceBtn").addEventListener("click", function(e){ e.stopPropagation(); stopAlarm(); });
   $("pauseBtn").addEventListener("click", function(e){
@@ -397,6 +408,7 @@
     render();
   });
   stageEl.addEventListener("click", function(){
+    if(demo) return;
     controls.classList.toggle("show");
     if(controls.classList.contains("show") && !alarmTimer){
       setTimeout(function(){ if(!alarmTimer) controls.classList.remove("show"); }, 6000);
